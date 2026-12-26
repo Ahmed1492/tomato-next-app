@@ -7,23 +7,14 @@ import PageLoader from '@/components/PageLoader'
 import ScrollToTop from '@/components/ScrollToTop'
 
 export const metadata = {
-  title: 'Food Flow - Order Your Favourite Food',
-  description: 'Order delicious food online with fast delivery. Browse menus, save favorites, and track your orders.',
-  icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
-  },
-  openGraph: {
-    title: 'Food Flow - Order Your Favourite Food',
-    description: 'Order delicious food online with fast delivery.',
-    images: ['/logo.png'],
-  },
+  title: 'Verdish - Order Your Favourite Food',
+  description: 'Order delicious food online with fast delivery.',
 }
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning>
+      <body className="fresh bg-white text-fresh-ink" suppressHydrationWarning>
         <StoreContextProvider>
           <Suspense fallback={null}>
             <PageLoader />
@@ -31,7 +22,8 @@ export default function RootLayout({ children }) {
           <Suspense fallback={null}>
             <ScrollToTop />
           </Suspense>
-          <ToastContainer position="top-right" autoClose={2500} />
+          {/* Above the popups (z-index 9999) and below the navbar buttons */}
+          <ToastContainer position="top-right" autoClose={2500} style={{ zIndex: 10000, top: 96 }} />
           {children}
         </StoreContextProvider>
       </body>

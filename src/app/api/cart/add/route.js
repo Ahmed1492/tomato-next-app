@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { authMiddleware } from '@/lib/auth';
 import User from '@/models/User';
 import connectDB from '@/lib/db';
@@ -15,20 +16,18 @@ export async function POST(request) {
       }, { status: auth.status });
     }
 
-    const { itemId } = await request.json();
-
-    const user = await User.findById(auth.userId);
-    let cartData = user.cartData || {};
-
-    // If item not in cart, add it with quantity = 1
-    if (!cartData[itemId]) {
-      cartData[itemId] = 1;
-    } else {
-      // If item exists, increase quantity
-      cartData[itemId] += 1;
+    const { itemId, quantity = 1 } = await request.json();
+    if (!mongoose.isValidObjectId(itemId) || !Number.isInteger(quantity) || quantity < 1) {
+      return NextResponse.json({ success: false, message: 'Invalid item or quantity' }, { status: 400 });
     }
 
-    await User.findByIdAndUpdate(auth.userId, { cartData });
+    // $inc is atomic, so quick repeated clicks can't overwrite each other
+    const user = await User.findByIdAndUpdate(
+      auth.userId,
+      { $inc: { [`cartData.${itemId}`]: quantity } },
+      { new: true }
+    );
+    const cartData = user.cartData;
 
     return NextResponse.json({
       success: true,

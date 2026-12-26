@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 * {
-  font-family: "Poppins", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 html {
@@ -19,20 +19,20 @@ html {
   background: #f1f1f1;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ff6b6b, #ee5a6f);
+  background: #0b7a4b;
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ee5a6f, #ff6b6b);
+  background: #0a6a41;
 }
 
 /* ── Enhanced Food App Styles ── */
 .bg-header {
   background: linear-gradient(
       135deg,
-      rgba(255, 107, 107, 0.95) 0%,
-      rgba(238, 90, 111, 0.9) 30%,
-      rgba(255, 107, 107, 0.95) 100%
+      rgba(11, 122, 75, 0.95) 0%,
+      rgba(10, 106, 65, 0.9) 30%,
+      rgba(11, 122, 75, 0.95) 100%
     ),
     url(/header_img.png);
   background-repeat: no-repeat;
@@ -40,7 +40,7 @@ html {
   background-size: cover;
   border-radius: 32px;
   color: #fff;
-  box-shadow: 0 25px 80px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 25px 80px rgba(11, 122, 75, 0.4);
   /* position: relative; */
   overflow: hidden;
 }
@@ -98,7 +98,7 @@ html {
 
 .stats-card:hover {
   transform: translateY(-8px) scale(1.05);
-  box-shadow: 0 20px 50px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 20px 50px rgba(11, 122, 75, 0.4);
   border-color: rgba(255,255,255,0.5);
 }
 
@@ -198,10 +198,10 @@ html {
   height: 100px;
   place-self: center;
   border: 5px solid #f3f3f3;
-  border-top: 5px solid #ff6b6b;
+  border-top: 5px solid #0b7a4b;
   border-radius: 50%;
   animation: rotate 1s linear infinite;
-  box-shadow: 0 0 30px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 0 30px rgba(11, 122, 75, 0.4);
 }
 
 .glass-card {
@@ -212,20 +212,20 @@ html {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #ff8e8e 100%);
+  background: linear-gradient(135deg, #0b7a4b 0%, #0a6a41 50%, #3f9a72 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .gradient-bg {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  background: linear-gradient(135deg, #0b7a4b 0%, #0a6a41 100%);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  background: linear-gradient(135deg, #0b7a4b 0%, #0a6a41 100%);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 6px 20px rgba(11, 122, 75, 0.4);
   position: relative;
   overflow: hidden;
 }
@@ -247,7 +247,7 @@ html {
 
 .btn-primary:hover {
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 35px rgba(255, 107, 107, 0.5);
+  box-shadow: 0 12px 35px rgba(11, 122, 75, 0.5);
 }
 
 .btn-primary:active {
@@ -266,7 +266,7 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(238,90,111,0.1) 100%);
+  background: linear-gradient(135deg, rgba(11, 122, 75,0.1) 0%, rgba(10, 106, 65,0.1) 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
   border-radius: inherit;
@@ -283,7 +283,7 @@ html {
 
 /* ── Profile Page Styles ── */
 .profile-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0b7a4b 0%, #0a6a41 100%);
 }
 
 .profile-card {
@@ -363,7 +363,7 @@ html {
 }
 
 .shimmer {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, #eaf6ef 25%, #d9e6df 50%, #eaf6ef 75%);
   background-size: 1000px 100%;
   animation: shimmer 2s infinite;
 }
@@ -380,10 +380,6 @@ html {
   }
 }
 
-* {
-  font-family: "Inter", sans-serif;
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -395,11 +391,11 @@ html {
   background: #f1f1f1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
+  background: #3f9a72;
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #5044e5;
+  background: #0b7a4b;
 } */
 
 /* ── Blob animation ── */
@@ -435,14 +431,14 @@ html {
   }
 }
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, #eaf6ef 25%, #d9e6df 50%, #eaf6ef 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
 /* ── Gradient text ── */
 /* .gradient-text {
-  background: linear-gradient(135deg, #5044e5 0%, #8b5cf6 50%, #a78bfa 100%);
+  background: linear-gradient(135deg, #0b7a4b 0%, #0a6a41 50%, #3f9a72 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -463,12 +459,12 @@ html {
   background:
     radial-gradient(
       ellipse at 60% 0%,
-      rgba(80, 68, 229, 0.08) 0%,
+      rgba(11, 122, 75, 0.08) 0%,
       transparent 60%
     ),
     radial-gradient(
       ellipse at 0% 80%,
-      rgba(139, 92, 246, 0.06) 0%,
+      rgba(10, 106, 65, 0.06) 0%,
       transparent 50%
     ),
     #ffffff;
@@ -533,11 +529,11 @@ html {
   margin-bottom: 0.5rem;
 }
 .rich-text a {
-  color: #5044e5;
+  color: #0b7a4b;
   text-decoration: underline;
 }
 .rich-text blockquote {
-  border-left: 4px solid #5044e5;
+  border-left: 4px solid #0b7a4b;
   padding-left: 1rem;
   margin: 1.5rem 0;
   color: #6b7280;
@@ -570,7 +566,30 @@ html {
 .section-divider {
   width: 60px;
   height: 4px;
-  background: linear-gradient(90deg, #5044e5, #8b5cf6);
+  background: linear-gradient(90deg, #0b7a4b, #0a6a41);
   border-radius: 2px;
   margin: 0 auto 1.5rem;
+}
+
+/* ── Fresh green theme ── */
+.fresh :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #0b7a4b;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fresh,
+  .fresh * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Pop-up messages ── */
+:root {
+  --toastify-color-success: #0b7a4b;
+  --toastify-color-info: #0b7a4b;
+  --toastify-font-family: "Plus Jakarta Sans", sans-serif;
 }

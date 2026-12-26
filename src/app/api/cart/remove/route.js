@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { authMiddleware } from '@/lib/auth';
 import User from '@/models/User';
 import connectDB from '@/lib/db';
@@ -16,19 +17,15 @@ export async function PUT(request) {
     }
 
     const { itemId } = await request.json();
-
-    const user = await User.findById(auth.userId);
-    let cartData = user.cartData || {};
-
-    // If item in cart, decrease quantity
-    if (cartData[itemId]) {
-      cartData[itemId] -= 1;
-      if (cartData[itemId] === 0) {
-        delete cartData[itemId];
-      }
+    if (!mongoose.isValidObjectId(itemId)) {
+      return NextResponse.json({ success: false, message: 'Invalid item' }, { status: 400 });
     }
 
-    await User.findByIdAndUpdate(auth.userId, { cartData });
+    const key = `cartData.${itemId}`;
+    const user =
+      (await User.findOneAndUpdate({ _id: auth.userId, [key]: { $gt: 1 } }, { $inc: { [key]: -1 } }, { new: true })) ||
+      (await User.findByIdAndUpdate(auth.userId, { $unset: { [key]: 1 } }, { new: true }));
+    const cartData = user.cartData || {};
 
     return NextResponse.json({
       success: true,

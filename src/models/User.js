@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { defineModel } from '@/lib/model';
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -13,6 +14,11 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: true
+  },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user'
   },
   cartData: {
     type: Object,
@@ -32,6 +38,6 @@ const userSchema = new mongoose.Schema({
   }
 }, { minimize: false, timestamps: true });
 
-const User = mongoose.models.User || mongoose.model('User', userSchema);
+const User = defineModel('User', userSchema);
 
 export default User;

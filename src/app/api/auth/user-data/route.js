@@ -19,6 +19,7 @@ export async function GET(request) {
         name: auth.user.name,
         email: auth.user.email,
         image: auth.user.image,
+        createdAt: auth.user.createdAt,
         cartData: auth.user.cartData
       }
     });

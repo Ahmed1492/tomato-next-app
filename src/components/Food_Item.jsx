@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { StoreContext } from "@/context/StoreContext";
 import ProductPopup from "./ProductPopup";
 import { toast } from "react-toastify";
+import { categoryLabel } from "@/lib/categoryLabel";
 
 const Food_Item = ({ item }) => {
   const { cartItems, addToCart, removeFromCart, isFavorite, addToFavorites, removeFromFavorites, token } = useContext(StoreContext);
@@ -18,94 +19,69 @@ const Food_Item = ({ item }) => {
       toast.success("Removed from favorites");
     } else {
       addToFavorites(item._id);
-      toast.success("Added to favorites ❤️");
+      toast.success("Added to favorites");
     }
   };
 
+  const qty = cartItems[item._id] || 0;
+
   return (
     <>
-      <div
-        className="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer group"
-        onClick={() => setShowPopup(true)}
-      >
+      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-fresh-line bg-white transition-colors hover:border-fresh">
         <div className="relative">
           <img
             src={item.image}
-            alt={item.name}
-            className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+            alt=""
+            onClick={() => setShowPopup(true)}
+            className="block aspect-[4/3] w-full cursor-pointer object-cover"
           />
-
-          {/* Category badge */}
-          <div className="absolute top-3 left-3">
-            <span className="bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-3 py-1 rounded-full shadow">
-              {item.category}
-            </span>
-          </div>
-
-          {/* Heart button */}
           <button
+            type="button"
             onClick={toggleFavorite}
-            className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110 ${
-              fav ? "bg-red-500 text-white" : "bg-white/90 backdrop-blur-sm text-gray-400 hover:text-red-500"
+            aria-pressed={fav}
+            aria-label={fav ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`}
+            className={`absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              fav ? "bg-fresh text-white" : "bg-white text-fresh hover:bg-fresh-tint"
             }`}
           >
-            <svg className="w-4 h-4" fill={fav ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            <svg className="h-5 w-5" fill={fav ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           </button>
-
-          {/* Quick view overlay */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
-            <span className="opacity-0 group-hover:opacity-100 transition-all duration-300 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-4 py-2 rounded-full shadow-lg">
-              Quick View
-            </span>
-          </div>
         </div>
 
-        <div className="p-5">
-          <h3 className="text-lg font-bold text-gray-800 mb-1 truncate">{item.name}</h3>
-          <p className="text-gray-500 text-sm mb-4 line-clamp-2">{item.description}</p>
-
-          <div className="flex items-center justify-between">
-            <span className="text-xl font-black gradient-text">${item.price}</span>
-
-            {cartItems[item._id] ? (
-              <div
-                className="flex items-center gap-2 bg-gray-100 rounded-full p-1"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  onClick={() => removeFromCart(item._id)}
-                  className="w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-all duration-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M20 12H4" />
-                  </svg>
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
+          <p className="text-[15px] text-fresh-mute">{categoryLabel(item.category)}</p>
+          <h3 className="mb-3.5 text-[19px] font-semibold leading-snug">
+            <button type="button" onClick={() => setShowPopup(true)} className="text-left hover:text-fresh">
+              {item.name}
+            </button>
+          </h3>
+          <div className="mt-auto flex items-center justify-between gap-3">
+            <span className="text-xl font-bold">${item.price}</span>
+            {qty > 0 ? (
+              <div className="flex items-center rounded-full bg-fresh text-white">
+                <button type="button" onClick={() => removeFromCart(item._id)} aria-label={`One less ${item.name}`} className="h-11 w-11 rounded-full text-xl hover:bg-fresh-dark">
+                  −
                 </button>
-                <span className="px-2 font-bold text-gray-800 text-sm min-w-[1.5rem] text-center">{cartItems[item._id]}</span>
-                <button
-                  onClick={() => addToCart(item._id)}
-                  className="w-7 h-7 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center transition-all duration-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                  </svg>
+                <span className="min-w-[18px] text-center font-semibold">{qty}</span>
+                <button type="button" onClick={() => addToCart(item._id)} aria-label={`One more ${item.name}`} className="h-11 w-11 rounded-full text-xl hover:bg-fresh-dark">
+                  +
                 </button>
               </div>
             ) : (
               <button
-                onClick={(e) => { e.stopPropagation(); addToCart(item._id); }}
-                className="btn-primary text-white font-semibold px-5 py-2 rounded-full text-sm hover:scale-105 transition-all duration-300 flex items-center gap-1.5"
+                type="button"
+                onClick={() => addToCart(item._id)}
+                aria-label={`Add ${item.name} to basket`}
+                className="min-h-[44px] rounded-full bg-fresh-tint px-[18px] font-semibold text-fresh-dark transition-colors hover:bg-fresh hover:text-white"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
                 Add
               </button>
             )}
           </div>
         </div>
-      </div>
+      </article>
 
       {showPopup && <ProductPopup item={item} onClose={() => setShowPopup(false)} />}
     </>

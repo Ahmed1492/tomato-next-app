@@ -1,16 +1,16 @@
 "use client";
 import { useContext, useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { StoreContext } from "@/context/StoreContext";
 import SearchBar from "@/components/SearchBar";
 import Avatar from "@/components/Avatar";
+import Logo from "@/components/Logo";
 import axios from "axios";
 import { toast } from "react-toastify";
 
 const Navbar = ({ setIsLogin }) => {
-  const [menu, setMenu] = useState("home");
+  const [menu, setMenu] = useState("");
   const [isOpenMenu, setIsOpenMenu] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -21,7 +21,7 @@ const Navbar = ({ setIsLogin }) => {
   const pathname = usePathname();
   const fileInputRef = useRef(null);
 
-  const { cartItems, token, setToken, setCartItems, userData, url, fetchUserData } =
+  const { cartItems, token, setToken, setCartItems, setPromoCode, userData, url, fetchUserData } =
     useContext(StoreContext);
 
   useEffect(() => { setMounted(true); }, []);
@@ -44,6 +44,7 @@ const Navbar = ({ setIsLogin }) => {
     else if (pathname === '/cart') setMenu('cart');
     else if (pathname === '/my-orders') setMenu('orders');
     else if (pathname === '/profile') setMenu('profile');
+    else setMenu('');
   }, [pathname]);
 
   const logout = () => {
@@ -54,6 +55,7 @@ const Navbar = ({ setIsLogin }) => {
       localStorage.removeItem("food_flow_token");
     }
     setCartItems({});
+    setPromoCode("");
     router.push("/");
     toast.success("Logged out successfully");
   };
@@ -96,324 +98,188 @@ const Navbar = ({ setIsLogin }) => {
 
   const navItems = [
     { name: "home", href: "/", label: "Home" },
-    { name: "search", href: "/search", label: "Search" },
-    { name: "about", href: "/about", label: "About" },
-    { name: "orders", href: "/my-orders", label: "My Orders" },
+    { name: "search", href: "/search", label: "Menu" },
+    { name: "about", href: "/about", label: "About us" },
+    { name: "orders", href: "/my-orders", label: "My orders" },
     { name: "contact", href: "/contact", label: "Contact" },
   ];
 
-  return (
-    <>
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled 
-          ? 'bg-white/95 backdrop-blur-lg shadow-lg py-3' 
-          : 'bg-white/90 backdrop-blur-sm py-5'
-      }`}>
-        <div className="flex items-center text-[#49557e] justify-between px-[8%]">
-          {/* Logo */}
-          <div 
-            onClick={() => router.push("/")}
-            className="cursor-pointer transform hover:scale-105 transition-transform duration-300"
-          >
-            <Image
-              className="w-[120px] sm:w-[150px]"
-              src="/logo.png"
-              alt="logo"
-              width={150}
-              height={50}
-              priority
-            />
-          </div>
+  const accountLinks = [
+    { href: "/profile", label: "Profile" },
+    { href: "/my-orders", label: "My orders" },
+    { href: "/cart", label: cartCount > 0 ? `Basket (${cartCount})` : "Basket" },
+  ];
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center text-[14px] flex-wrap lg:text-[17px] gap-6 lg:gap-10">
+  const iconButton = "flex h-11 min-w-[44px] items-center justify-center rounded-full transition-colors hover:bg-fresh-tint";
+  const photoButton = "min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] font-semibold transition-colors";
+  const iconProps = { className: "h-[22px] w-[22px]", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24", "aria-hidden": true };
+  const stroke = { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 1.8 };
+
+  const openLogin = () => {
+    setIsMobileMenuOpen(false);
+    if (setIsLogin) setIsLogin(true);
+  };
+
+  return (
+    <div className="fresh text-fresh-ink">
+      <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        isScrolled || isMobileMenuOpen ? "border-fresh-line bg-white" : "border-transparent bg-fresh-soft"
+      }`}>
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-5 py-4">
+          <Link href="/" aria-label="Verdish, home"><Logo /></Link>
+
+          {/* Desktop navigation */}
+          <nav aria-label="Main" className="hidden items-center gap-6 lg:flex lg:gap-8">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={() => setMenu(item.name)}
-                className={`capitalize relative pb-[2px] transition-all duration-300 group font-medium
-                  ${menu === item.name
-                    ? "text-[#ff6b6b] after:w-full"
-                    : "text-gray-700 hover:text-[#ff6b6b] after:w-0 hover:after:w-full"
-                  }
-                  after:absolute after:left-0 after:bottom-0 after:h-[2px] 
-                  after:bg-gradient-to-r after:from-[#ff6b6b] after:to-[#ee5a6f] 
-                  after:transition-all after:duration-300`}
+                aria-current={menu === item.name ? "page" : undefined}
+                className={`py-2.5 font-medium transition-colors hover:text-fresh ${
+                  menu === item.name ? "text-fresh underline decoration-2 underline-offset-8" : ""
+                }`}
               >
-                <span className="relative z-10 hover:scale-105 transition-transform duration-200">{item.label}</span>
+                {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
 
-          {/* Right Side Actions */}
-          <div className="flex gap-4 items-center shrink-0">
-            {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden p-2 hover:bg-gray-100 rounded-full transition-all duration-300"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <button type="button" aria-label="Search" onClick={() => setIsSearchOpen(true)} className={`${iconButton} hidden sm:flex`}>
+              <svg {...iconProps}><path {...stroke} d="M20 20l-4-4m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             </button>
 
-            {/* Search Icon */}
-            <button 
-              onClick={() => setIsSearchOpen(true)}
-              className="hidden md:block p-2 hover:bg-gray-100 rounded-full transition-all duration-300 hover:scale-110"
-            >
-              <Image src="/search_icon.png" alt="search" width={20} height={20} />
-            </button>
-
-            {/* Cart */}
-            <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-all duration-300 hover:scale-110">
-              <Image src="/basket_icon.png" alt="cart" width={24} height={24} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
-                  {cartCount}
-                </span>
-              )}
+            <Link href="/cart" aria-label={`Basket, ${cartCount} items`} className={`${iconButton} gap-2 px-3 font-semibold`}>
+              <svg {...iconProps}><path {...stroke} d="M5 8h14l1 12H4L5 8zm4 0V7a3 3 0 016 0v1" /></svg>
+              {cartCount}
             </Link>
 
-            {/* User Menu */}
             {!mounted ? (
-              /* Hydration placeholder — same size as avatar, no flash */
-              <div className="w-[40px] h-[40px] md:w-[49px] md:h-[49px] rounded-full bg-gray-200 animate-pulse" />
+              /* Hydration placeholder, so the signed-in state does not flash */
+              <div className="h-[46px] w-[46px] rounded-full bg-fresh-tint" />
             ) : token ? (
               <div className="relative">
                 <button
+                  type="button"
+                  aria-label="Your account"
+                  aria-expanded={isOpenMenu}
                   onClick={() => setIsOpenMenu((p) => !p)}
-                  className="relative group"
+                  className="block rounded-full"
                 >
-                  <Avatar
-                    src={userData?.image}
-                    name={userData?.name}
-                    size="sm"
-                    className="ring-2 ring-transparent group-hover:ring-[#ff6b6b] transition-all duration-300"
-                  />
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                  <Avatar src={userData?.image} name={userData?.name} size="sm" />
                 </button>
 
-                {/* Dropdown Menu */}
                 {isOpenMenu && (
-                  <div className="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden fadeIn">
-                    {/* Profile Section */}
-                    <div className="p-6 bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] text-white">
+                  <div className="absolute right-0 mt-3 w-[min(320px,calc(100vw-40px))] overflow-hidden rounded-2xl border border-fresh-line bg-white shadow-xl">
+                    <div className="bg-fresh-soft p-5">
                       <div className="flex items-center gap-4">
-                        <Avatar
-                          src={image ? URL.createObjectURL(image) : userData?.image}
-                          name={userData?.name}
-                          size="lg"
-                          className="ring-4 ring-white/30"
-                        />
-                        <div>
-                          <h3 className="font-bold text-lg">{userData?.name || "User"}</h3>
-                          <p className="text-white/80 text-sm">{userData?.email}</p>
+                        <Avatar src={image ? URL.createObjectURL(image) : userData?.image} name={userData?.name} size="lg" />
+                        <div className="min-w-0">
+                          <p className="truncate text-lg font-bold">{userData?.name || "User"}</p>
+                          <p className="truncate text-[15px] text-fresh-mute">{userData?.email}</p>
                         </div>
                       </div>
-
-                      {/* Image Upload Section */}
-                      <div className="mt-4 flex gap-2">
-                        <label className="flex-1">
-                          <input
-                            ref={fileInputRef}
-                            onChange={(e) => setImage(e.target.files[0])}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                          />
-                          <span className="block w-full py-2 px-4 bg-white/20 hover:bg-white/30 rounded-lg text-center text-sm font-medium cursor-pointer transition-all duration-300">
-                            {userData?.image ? "Change Photo" : "Add Photo"}
-                          </span>
-                        </label>
-                        {userData?.image && !image && (
-                          <button
-                            onClick={removeUserImage}
-                            className="py-2 px-4 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm font-medium transition-all duration-300"
-                          >
-                            Remove
-                          </button>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {image ? (
+                          <>
+                            <button type="button" onClick={updateUserImage} className={`${photoButton} bg-fresh text-white hover:bg-fresh-dark`}>Save photo</button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setImage(null);
+                                if (fileInputRef.current) fileInputRef.current.value = "";
+                              }}
+                              className={`${photoButton} bg-white hover:bg-fresh-tint`}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <label className={`${photoButton} flex items-center bg-white focus-within:outline focus-within:outline-2 focus-within:outline-fresh hover:bg-fresh-tint`}>
+                              <input
+                                ref={fileInputRef}
+                                onChange={(e) => setImage(e.target.files[0])}
+                                type="file"
+                                accept="image/*"
+                                className="sr-only"
+                              />
+                              {userData?.image ? "Change photo" : "Add photo"}
+                            </label>
+                            {userData?.image && (
+                              <button type="button" onClick={removeUserImage} className={`${photoButton} bg-white hover:bg-fresh-tint`}>Remove</button>
+                            )}
+                          </>
                         )}
                       </div>
-
-                      {image && (
-                        <div className="mt-3 flex gap-2">
-                          <button
-                            onClick={updateUserImage}
-                            className="flex-1 py-2 px-4 bg-green-500 hover:bg-green-600 rounded-lg text-sm font-medium transition-all duration-300"
-                          >
-                            Save
-                          </button>
-                          <button
-                            onClick={() => {
-                              setImage(null);
-                              if (fileInputRef.current) fileInputRef.current.value = "";
-                            }}
-                            className="py-2 px-4 bg-gray-500 hover:bg-gray-600 rounded-lg text-sm font-medium transition-all duration-300"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Menu Items */}
-                    <div className="p-2">
-                      <Link
-                        href="/profile"
-                        onClick={() => setIsOpenMenu(false)}
-                        className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition-all duration-300 group"
-                      >
-                        <div className="w-10 h-10 bg-blue-100 group-hover:bg-blue-200 rounded-xl flex items-center justify-center transition-all duration-300">
-                          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-800">Profile</p>
-                          <p className="text-sm text-gray-500">Manage your account</p>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/my-orders"
-                        onClick={() => setIsOpenMenu(false)}
-                        className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition-all duration-300 group"
-                      >
-                        <div className="w-10 h-10 bg-green-100 group-hover:bg-green-200 rounded-xl flex items-center justify-center transition-all duration-300">
-                          <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-800">My Orders</p>
-                          <p className="text-sm text-gray-500">Track your orders</p>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/cart"
-                        onClick={() => setIsOpenMenu(false)}
-                        className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition-all duration-300 group"
-                      >
-                        <div className="w-10 h-10 bg-purple-100 group-hover:bg-purple-200 rounded-xl flex items-center justify-center transition-all duration-300">
-                          <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                          </svg>
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-semibold text-gray-800">Shopping Cart</p>
-                          <p className="text-sm text-gray-500">{cartCount} items</p>
-                        </div>
-                        {cartCount > 0 && (
-                          <span className="bg-[#ff6b6b] text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {cartCount}
-                          </span>
-                        )}
-                      </Link>
-
-                      <hr className="my-2" />
-
-                      <button
-                        onClick={logout}
-                        className="flex items-center gap-3 p-3 hover:bg-red-50 rounded-xl transition-all duration-300 group w-full"
-                      >
-                        <div className="w-10 h-10 bg-red-100 group-hover:bg-red-200 rounded-xl flex items-center justify-center transition-all duration-300">
-                          <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-800">Logout</p>
-                          <p className="text-sm text-gray-500">Sign out of your account</p>
-                        </div>
+                    <div className="flex flex-col p-2">
+                      {accountLinks.map((link) => (
+                        <Link key={link.href} href={link.href} onClick={() => setIsOpenMenu(false)} className="rounded-xl px-4 py-3 font-medium hover:bg-fresh-pale">
+                          {link.label}
+                        </Link>
+                      ))}
+                      <button type="button" onClick={logout} className="mt-1 border-t border-fresh-line px-4 py-3 text-left font-medium hover:bg-fresh-pale">
+                        Log out
                       </button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              <button
-                onClick={() => {
-                  if (setIsLogin) {
-                    setIsLogin(true);
-                  }
-                }}
-                className="btn-primary text-white font-semibold px-6 py-2 rounded-full text-sm md:text-base hover:scale-105 transition-all duration-300"
-              >
-                Sign In
+              <button type="button" onClick={openLogin} className="hidden min-h-[46px] rounded-full bg-fresh px-[22px] font-semibold text-white transition-colors hover:bg-fresh-dark sm:block">
+                Sign in
               </button>
             )}
+
+            <button
+              type="button"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen((p) => !p)}
+              className={`${iconButton} lg:hidden`}
+            >
+              <svg {...iconProps}><path {...stroke} d={isMobileMenuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
+            </button>
           </div>
         </div>
-      </nav>
 
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="fixed top-20 left-4 right-4 bg-white rounded-2xl shadow-2xl z-50 md:hidden fadeIn">
-          <div className="p-6">
+        {/* Phone and tablet navigation */}
+        {isMobileMenuOpen && (
+          <nav aria-label="Main" className="flex max-h-[calc(100vh-80px)] flex-col overflow-y-auto border-t border-fresh-line bg-white px-5 py-3 lg:hidden">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={() => {
-                  setMenu(item.name);
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`block py-3 px-4 rounded-xl mb-2 transition-all duration-300 ${
-                  menu === item.name
-                    ? "bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
+                aria-current={menu === item.name ? "page" : undefined}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`rounded-xl px-4 py-3 font-medium ${menu === item.name ? "bg-fresh-tint text-fresh-dark" : "hover:bg-fresh-pale"}`}
               >
                 {item.label}
               </Link>
             ))}
-            
-            {/* Mobile Search Button */}
             <button
+              type="button"
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsSearchOpen(true);
               }}
-              className="w-full mb-2 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition-all duration-300 flex items-center gap-3"
+              className="rounded-xl px-4 py-3 text-left font-medium hover:bg-fresh-pale sm:hidden"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              Search Menu
+              Search dishes
             </button>
-            
-            {/* Mobile Sign In Button */}
-            {!token && (
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  if (setIsLogin) {
-                    setIsLogin(true);
-                  }
-                }}
-                className="w-full mt-4 py-3 px-4 bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] text-white font-semibold rounded-xl transition-all duration-300"
-              >
-                Sign In
+            {mounted && !token && (
+              <button type="button" onClick={openLogin} className="mt-2 min-h-[50px] rounded-full bg-fresh font-semibold text-white sm:hidden">
+                Sign in
               </button>
             )}
-          </div>
-        </div>
-      )}
+          </nav>
+        )}
+      </header>
 
-      {/* Search Bar Modal */}
       {isSearchOpen && <SearchBar onClose={() => setIsSearchOpen(false)} />}
-    </>
+    </div>
   );
 };
 

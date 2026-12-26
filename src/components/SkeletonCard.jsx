@@ -1,5 +1,5 @@
 const SkeletonCard = () => (
-  <div className="bg-white rounded-3xl shadow-lg overflow-hidden">
+  <div className="bg-white rounded-2xl border border-fresh-line overflow-hidden">
     <div className="skeleton w-full h-48" />
     <div className="p-5 space-y-3">
       {/* category badge placeholder */}
