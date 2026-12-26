@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { defineModel } from '@/lib/model';
 
 const foodSchema = new mongoose.Schema({
   name: {
@@ -27,6 +28,6 @@ const foodSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-const Food = mongoose.models.Food || mongoose.model('Food', foodSchema);
+const Food = defineModel('Food', foodSchema);
 
 export default Food;

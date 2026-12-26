@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { defineModel } from '@/lib/model';
 
 const orderSchema = new mongoose.Schema({
   userId: {
@@ -21,12 +22,19 @@ const orderSchema = new mongoose.Schema({
     type: String,
     default: 'Food Processing'
   },
+  paymentMethod: {
+    type: String,
+    enum: ['cod', 'stripe']
+  },
+  stripeSessionId: {
+    type: String
+  },
   payment: {
     type: Boolean,
     default: false
   }
 }, { timestamps: true });
 
-const Order = mongoose.models.Order || mongoose.model('Order', orderSchema);
+const Order = defineModel('Order', orderSchema);
 
 export default Order;

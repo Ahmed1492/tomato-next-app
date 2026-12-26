@@ -1,4 +1,4 @@
-# 🍔 Food Flow
+# 🍔 Verdish
 
 A full-stack food delivery web application built entirely with **Next.js 15 App Router**. Browse menus, search dishes, manage a cart, save favorites, place orders, and track delivery history — all in one seamless experience with a built-in backend via Next.js API routes.
 
@@ -136,18 +136,18 @@ Create `.env.local` in the `food-flow/` directory:
 
 ```env
 # MongoDB Atlas connection string
-MONGODB_URL=mongodb+srv://<user>:<password>@cluster.mongodb.net/food-flow
+MONGODB_URL=mongodb+srv://<user>:<password>@<cluster>/<database>
 
 # JWT secret — any long random string
-JWT_SECRET=your_super_secret_key_here
+JWT_SECRET=<long-random-text>
 
 # Cloudinary (for profile photo uploads)
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_CLOUD_NAME=<cloud-name>
+CLOUDINARY_API_KEY=<api-key>
+CLOUDINARY_API_SECRET=<api-secret>
 
 # Stripe (optional — leave blank to use Cash on Delivery only)
-STRIPE_SECRET_KEY=sk_test_51...
+STRIPE_SECRET_KEY=<stripe-secret-key>
 
 # Leave blank — app auto-detects its own origin
 NEXT_PUBLIC_BACKEND_URL=
@@ -198,12 +198,12 @@ http://localhost:3000/api/seed
 3. **Configure Environment Variables:**
    Add these in Vercel dashboard (Settings → Environment Variables):
    ```
-   MONGODB_URL=mongodb+srv://ahmed:01148623288@cluster0.rhuzw8c.mongodb.net/food-flow
-   JWT_SECRET=ahmed123
-   CLOUDINARY_CLOUD_NAME=ahmed149
-   CLOUDINARY_API_KEY=339875159134747
-   CLOUDINARY_API_SECRET=AIJzZTeMDck4Wj_RGfJT2Dsmnxc
-   STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key_here
+   MONGODB_URL=mongodb+srv://<user>:<password>@<cluster>/<database>
+   JWT_SECRET=<long-random-text>
+   CLOUDINARY_CLOUD_NAME=<cloud-name>
+   CLOUDINARY_API_KEY=<api-key>
+   CLOUDINARY_API_SECRET=<api-secret>
+   STRIPE_SECRET_KEY=<stripe-secret-key>
    ```
 
 4. **Deploy:**
@@ -408,7 +408,7 @@ Orders are saved immediately with `payment: true`. Works out of the box.
 2. Get your secret key from the Stripe dashboard
 3. Add to `.env.local`:
    ```env
-   STRIPE_SECRET_KEY=sk_test_51...
+   STRIPE_SECRET_KEY=<stripe-secret-key>
    ```
 4. Select "Pay Online (Stripe)" on the checkout page
 

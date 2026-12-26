@@ -1,20 +1,5 @@
-// Generates a beautiful initials avatar when no photo is uploaded
+// Shows an initials avatar when no photo is uploaded
 // Falls back to a generic icon if no name is available
-
-const GRADIENTS = [
-  "from-rose-400 to-pink-600",
-  "from-orange-400 to-red-500",
-  "from-violet-400 to-purple-600",
-  "from-blue-400 to-indigo-600",
-  "from-teal-400 to-cyan-600",
-  "from-green-400 to-emerald-600",
-];
-
-function getGradient(name = "") {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
-}
 
 function getInitials(name = "") {
   const parts = name.trim().split(/\s+/);
@@ -34,7 +19,6 @@ export default function Avatar({ src, name = "", className = "", size = "md" }) 
   };
 
   const sizeClass = sizeMap[size] || sizeMap.md;
-  const gradient = getGradient(name);
   const initials = getInitials(name);
 
   if (src) {
@@ -49,7 +33,7 @@ export default function Avatar({ src, name = "", className = "", size = "md" }) 
 
   // No image — show initials or generic icon
   return (
-    <div className={`${sizeClass} rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center shrink-0 ${className}`}>
+    <div className={`${sizeClass} rounded-full bg-fresh flex items-center justify-center shrink-0 ${className}`}>
       {name ? (
         <span className="font-bold text-white leading-none">{initials}</span>
       ) : (

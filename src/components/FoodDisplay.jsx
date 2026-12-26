@@ -71,7 +71,7 @@ const FoodDisplay = ({ category }) => {
           onClick={() => handlePageChange(i)}
           className={`px-4 py-2 mx-1 text-sm font-medium rounded-lg transition-all duration-300 ${
             i === currentPage
-              ? 'text-white bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] shadow-lg'
+              ? 'text-white bg-gradient-to-r from-[#0b7a4b] to-[#0a6a41] shadow-lg'
               : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-100'
           }`}
         >
@@ -117,7 +117,7 @@ const FoodDisplay = ({ category }) => {
           <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
           {filteredData.length} dishes available
           {category !== "All" && (
-            <span className="ml-2 px-3 py-1 bg-[#ff6b6b] text-white text-xs font-medium rounded-full">
+            <span className="ml-2 px-3 py-1 bg-[#0b7a4b] text-white text-xs font-medium rounded-full">
               {category}
             </span>
           )}

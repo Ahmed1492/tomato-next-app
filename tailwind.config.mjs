@@ -8,10 +8,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#5044e5',
+        primary: '#0b7a4b',
+        // Fresh green theme
+        fresh: {
+          DEFAULT: '#0b7a4b',
+          dark: '#0a6a41',
+          ink: '#12291f',
+          mute: '#52685d',
+          line: '#d9e6df',
+          soft: '#eaf6ef',
+          pale: '#f4faf6',
+          tint: '#e0f2e8',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
       },
       animation: {
         blob: 'blob 8s ease-in-out infinite',
@@ -44,8 +55,8 @@ export default {
         },
       },
       boxShadow: {
-        'glow': '0 0 30px rgba(80, 68, 229, 0.15)',
-        'glow-lg': '0 0 60px rgba(80, 68, 229, 0.2)',
+        'glow': '0 0 30px rgba(11, 122, 75, 0.15)',
+        'glow-lg': '0 0 60px rgba(11, 122, 75, 0.2)',
         'card': '0 4px 24px rgba(0, 0, 0, 0.06)',
         'card-hover': '0 12px 40px rgba(0, 0, 0, 0.12)',
       },

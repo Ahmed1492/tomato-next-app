@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminMiddleware } from '@/lib/auth';
 import Food from '@/models/Food';
 import connectDB from '@/lib/db';
 import { uploadToCloudinary } from '@/lib/cloudinary';
@@ -7,11 +8,17 @@ export async function POST(request) {
   try {
     await connectDB();
 
+    const auth = await adminMiddleware(request);
+    if (auth.error) {
+      return NextResponse.json({ success: false, succeeded: false, message: auth.error }, { status: auth.status });
+    }
+
+
     const formData = await request.formData();
     const name = formData.get('name');
     const description = formData.get('description');
     const price = formData.get('price');
-    const category = formData.get('category');
+    const category = formData.get('category')?.trim();
     const image = formData.get('image');
 
     if (!image) {

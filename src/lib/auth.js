@@ -40,3 +40,12 @@ export const authMiddleware = async (request) => {
     return { error: error.message, status: 401 };
   }
 };
+
+export const adminMiddleware = async (request) => {
+  const auth = await authMiddleware(request);
+  if (auth.error) return auth;
+  if (auth.user.role !== 'admin') {
+    return { error: 'Admin access required', status: 403 };
+  }
+  return auth;
+};

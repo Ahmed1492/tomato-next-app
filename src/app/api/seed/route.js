@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
+import { adminMiddleware } from '@/lib/auth';
 import { seedDatabase } from '@/lib/seed';
 
-export async function POST() {
+export async function POST(request) {
   try {
+    const auth = await adminMiddleware(request);
+    if (auth.error) {
+      return NextResponse.json({ success: false, message: auth.error }, { status: auth.status });
+    }
+
     const result = await seedDatabase();
 
     if (result.success) {

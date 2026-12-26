@@ -3,8 +3,9 @@ import { useContext, useEffect, useState } from "react";
 import { StoreContext } from "@/context/StoreContext";
 import Food_Item from "./Food_Item";
 import SkeletonCard from "./SkeletonCard";
+import { categoryLabel } from "@/lib/categoryLabel";
 
-const ClientFoodDisplay = ({ foods, category }) => {
+const ClientFoodDisplay = ({ foods, category, onClear }) => {
   const { data, setData, foodLoading } = useContext(StoreContext);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(8); // Show 8 items per page
@@ -21,7 +22,7 @@ const ClientFoodDisplay = ({ foods, category }) => {
 
   // Filter data by category
   const filteredData = displayData.filter(item => 
-    category === "All" || category === item.category
+    category === "All" || category === item.category?.trim()
   );
 
   // Calculate pagination
@@ -46,150 +47,79 @@ const ClientFoodDisplay = ({ foods, category }) => {
     }
   };
 
-  const renderPagination = () => {
-    if (totalPages <= 1) return null;
+  const pageButton = "h-11 min-w-[44px] rounded-full border px-3 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+  const idle = "border-fresh-line bg-white hover:border-fresh";
+  const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
-    const pages = [];
-    const maxVisiblePages = 5;
-    
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-    
-    if (endPage - startPage + 1 < maxVisiblePages) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
-    }
-
-    // Previous button
-    pages.push(
-      <button
-        key="prev"
-        onClick={() => handlePageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="px-3 py-2 mx-1 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-    );
-
-    // Page numbers
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(
-        <button
-          key={i}
-          onClick={() => handlePageChange(i)}
-          className={`px-4 py-2 mx-1 text-sm font-medium rounded-lg transition-all duration-300 ${
-            i === currentPage
-              ? 'text-white bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] shadow-lg'
-              : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-100'
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-
-    // Next button
-    pages.push(
-      <button
-        key="next"
-        onClick={() => handlePageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="px-3 py-2 mx-1 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    );
-
-    return pages;
-  };
-
-  if (foodLoading && displayData.length === 0) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        {[...Array(8)].map((_, i) => (
-          <SkeletonCard key={i} />
-        ))}
-      </div>
-    );
-  }
+  const maxVisiblePages = 5;
+  const lastStart = Math.max(1, totalPages - maxVisiblePages + 1);
+  const startPage = Math.min(lastStart, Math.max(1, currentPage - Math.floor(maxVisiblePages / 2)));
+  const pageNumbers = Array.from(
+    { length: Math.min(maxVisiblePages, totalPages) },
+    (_, i) => startPage + i
+  );
 
   return (
-    <div id="food-display" className="fadeInUp">
-      <div className="flex items-center justify-between mb-10">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
-          Top dishes <span className="gradient-text">near you</span>
+    <section id="food-display" className="mx-auto max-w-[1280px] scroll-mt-20 px-5 pb-[88px] pt-[72px]">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 className="text-[28px] font-bold leading-tight tracking-[-0.025em] md:text-[40px]">
+          {category === "All" ? "Popular dishes" : categoryLabel(category)}
         </h2>
-        <div className="hidden md:flex items-center gap-2 text-sm text-gray-600">
-          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-          {filteredData.length} dishes available
-          {category !== "All" && (
-            <span className="ml-2 px-3 py-1 bg-[#ff6b6b] text-white text-xs font-medium rounded-full">
-              {category}
-            </span>
-          )}
+        {category !== "All" && (
+          <button type="button" onClick={onClear} className="min-h-[44px] font-semibold text-fresh underline">
+            Show all dishes
+          </button>
+        )}
+      </div>
+
+      {foodLoading && displayData.length === 0 ? (
+        <div className={gridClass}>
+          {[...Array(8)].map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
-      </div>
+      ) : filteredData.length === 0 ? (
+        <p className="text-fresh-mute">
+          {category === "All"
+            ? "The menu could not be loaded. Please try again in a moment."
+            : "No dishes in this category yet."}
+        </p>
+      ) : (
+        <div className={gridClass}>
+          {currentItems.map((item, index) => (
+            <Food_Item key={item._id || index} item={item} />
+          ))}
+        </div>
+      )}
 
-      {/* Items Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12">
-        {currentItems.map((item, index) => (
-          <div
-            key={item._id || index}
-            className="fadeInUp"
-            style={{ animationDelay: `${index * 0.1}s` }}
-          >
-            <Food_Item item={item} />
-          </div>
-        ))}
-      </div>
-
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex flex-col items-center gap-4 fadeInUp">
-          <div className="flex items-center justify-center">
-            {renderPagination()}
-          </div>
-          <div className="text-sm text-gray-600 text-center">
-            Showing {startIndex + 1}-{Math.min(endIndex, filteredData.length)} of {filteredData.length} items
-            {currentPage > 1 && (
-              <span className="ml-2">
-                (Page {currentPage} of {totalPages})
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* No items message */}
-      {filteredData.length === 0 && !foodLoading && (
-        <div className="text-center py-20 fadeInUp">
-          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-gray-200 to-gray-300 rounded-full flex items-center justify-center">
-            <svg className="w-16 h-16 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </div>
-          <h3 className="text-2xl font-bold text-gray-800 mb-4">No dishes found</h3>
-          <p className="text-gray-600 mb-8">
-            {category === "All" 
-              ? "We're working on adding more delicious options for you!" 
-              : `No dishes found in the "${category}" category. Try browsing other categories.`
-            }
-          </p>
-          {category !== "All" && (
-            <button
-              onClick={() => window.location.href = '/#explore-menu'}
-              className="btn-primary text-white font-semibold px-8 py-3 rounded-full"
-            >
-              Browse All Categories
+        <nav aria-label="Dish pages" className="mt-10 flex flex-col items-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" aria-label="Previous page" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className={`${pageButton} ${idle}`}>
+              ‹
             </button>
-          )}
-        </div>
+            {pageNumbers.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`Page ${n}`}
+                aria-current={n === currentPage ? "page" : undefined}
+                onClick={() => handlePageChange(n)}
+                className={`${pageButton} ${n === currentPage ? "border-fresh bg-fresh text-white" : idle}`}
+              >
+                {n}
+              </button>
+            ))}
+            <button type="button" aria-label="Next page" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className={`${pageButton} ${idle}`}>
+              ›
+            </button>
+          </div>
+          <p className="text-[15px] text-fresh-mute">
+            Showing {startIndex + 1} to {Math.min(endIndex, filteredData.length)} of {filteredData.length} dishes
+          </p>
+        </nav>
       )}
-    </div>
+    </section>
   );
 };
 

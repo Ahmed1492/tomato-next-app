@@ -9,14 +9,14 @@ const Testimonials = () => {
       name: "Sarah Johnson",
       role: "Food Blogger",
       image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-      content: "The quality of food and speed of delivery is absolutely amazing! I've been ordering from Tomato for months and they never disappoint.",
+      content: "The quality of food and speed of delivery is absolutely amazing! I've been ordering from Verdish for months and they never disappoint.",
       rating: 5
     },
     {
       name: "Mike Chen",
       role: "Software Engineer",
       image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-      content: "As someone who works long hours, Tomato has been a lifesaver. Fresh, delicious meals delivered right to my office!",
+      content: "As someone who works long hours, Verdish has been a lifesaver. Fresh, delicious meals delivered right to my office!",
       rating: 5
     },
     {
@@ -43,7 +43,7 @@ const Testimonials = () => {
   }, [testimonials.length]);
 
   return (
-    <section className="py-20 bg-gradient-to-br from-[#ff6b6b] via-[#ee5a6f] to-[#ff6b6b] relative overflow-hidden">
+    <section className="py-20 bg-gradient-to-br from-[#0b7a4b] via-[#0a6a41] to-[#0b7a4b] relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-20 left-20 w-32 h-32 border-2 border-white rounded-full"></div>
@@ -57,7 +57,7 @@ const Testimonials = () => {
             What Our Customers Say
           </h2>
           <p className="text-xl text-white/90 max-w-3xl mx-auto">
-            Don't just take our word for it. Here's what our happy customers have to say about their experience.
+            Don&apos;t just take our word for it. Here&apos;s what our happy customers have to say about their experience.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ const Testimonials = () => {
 
                 {/* Quote */}
                 <blockquote className="text-lg md:text-xl text-gray-700 mb-6 leading-relaxed italic">
-                  "{testimonials[currentTestimonial].content}"
+                  &ldquo;{testimonials[currentTestimonial].content}&rdquo;
                 </blockquote>
 
                 {/* Author */}

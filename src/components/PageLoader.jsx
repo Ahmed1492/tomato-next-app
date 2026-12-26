@@ -27,7 +27,7 @@ export default function PageLoader() {
   return (
     <div className="fixed top-0 left-0 right-0 z-[9999] h-[3px]">
       <div
-        className="h-full bg-gradient-to-r from-[#ff6b6b] to-[#ee5a6f] transition-all duration-300 ease-out shadow-[0_0_8px_rgba(255,107,107,0.7)]"
+        className="h-full bg-fresh transition-all duration-300 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

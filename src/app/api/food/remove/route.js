@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminMiddleware } from '@/lib/auth';
 import Food from '@/models/Food';
 import connectDB from '@/lib/db';
 import { deleteFromCloudinary } from '@/lib/cloudinary';
@@ -6,6 +7,12 @@ import { deleteFromCloudinary } from '@/lib/cloudinary';
 export async function DELETE(request) {
   try {
     await connectDB();
+
+    const auth = await adminMiddleware(request);
+    if (auth.error) {
+      return NextResponse.json({ success: false, message: auth.error }, { status: auth.status });
+    }
+
 
     const { id } = await request.json();
 

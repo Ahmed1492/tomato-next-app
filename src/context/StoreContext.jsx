@@ -24,10 +24,18 @@ export const StoreContextProvider = ({ children }) => {
   const [userData, setUserData] = useState({});
   const [foodLoading, setFoodLoading] = useState(false);
   const [favorites, setFavorites] = useState([]);
+  const [promoCode, setPromoState] = useState("");
+  const [cartReady, setCartReady] = useState(false);
 
-  const addToCart = async (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
-    if (token) await addToCartServer(itemId);
+  // Kept in sessionStorage so refreshing checkout doesn't drop the discount
+  const setPromoCode = (code) => {
+    setPromoState(code);
+    try { sessionStorage.setItem("food_flow_promo", code); } catch {}
+  };
+
+  const addToCart = async (itemId, quantity = 1) => {
+    setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + quantity }));
+    if (token) await addToCartServer(itemId, quantity);
   };
 
   const removeFromCart = async (itemId) => {
@@ -60,9 +68,9 @@ export const StoreContextProvider = ({ children }) => {
     }
   };
 
-  const addToCartServer = async (itemId) => {
+  const addToCartServer = async (itemId, quantity = 1) => {
     try {
-      await axios.post(`${url}/api/cart/add`, { itemId }, {
+      await axios.post(`${url}/api/cart/add`, { itemId, quantity }, {
         headers: { token, "ngrok-skip-browser-warning": "true" },
       });
       await fetchCardData();
@@ -135,18 +143,37 @@ export const StoreContextProvider = ({ children }) => {
   useEffect(() => {
     // Only access localStorage on the client side
     if (typeof window !== 'undefined') {
+      try { setPromoState(sessionStorage.getItem("food_flow_promo") || ""); } catch {}
       const saved = localStorage.getItem("food_flow_token");
       if (saved) {
         setToken(saved);
+      } else {
+        setCartReady(true);
       }
     }
   }, []);
 
   useEffect(() => {
     if (token) {
-      fetchCardData();
+      // On login, move anything added as a guest into the account's cart
+      const guestItems = Object.entries(cartItems).filter(([, qty]) => qty > 0);
+      const syncCart = async () => {
+        for (const [itemId, quantity] of guestItems) {
+          try {
+            await axios.post(`${url}/api/cart/add`, { itemId, quantity }, {
+              headers: { token, "ngrok-skip-browser-warning": "true" },
+            });
+          } catch (e) { console.log(e); }
+        }
+        await fetchCardData();
+        setCartReady(true);
+      };
+      syncCart();
       fetchUserData();
       fetchFavorites();
+    } else {
+      setUserData({});
+      setFavorites([]);
     }
   }, [token]);
 
@@ -156,7 +183,7 @@ export const StoreContextProvider = ({ children }) => {
       data, setData, userData, fetchUserData,
       addToCart, removeFromCart, cartTotal,
       addToCartServer, removeFromCartServer, foodLoading,
-      menu_list,
+      menu_list, promoCode, setPromoCode, cartReady,
       favorites, addToFavorites, removeFromFavorites, isFavorite,
     }}>
       {children}
